@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Myneni 3D Image Viewer</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #101526;
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+    padding: 25px;
+}
+
+h1 {
+    margin: 20px 0 10px;
+    color: #64d8ff;
+}
+
+p {
+    color: #b8c2d9;
+    margin-bottom: 25px;
+}
+
+.upload {
+    background: #2475e8;
+    padding: 13px 25px;
+    border-radius: 8px;
+    display: inline-block;
+    cursor: pointer;
+    margin-bottom: 30px;
+}
+
+input {
+    display: none;
+}
+
+.viewer {
+    width: min(90vw, 600px);
+    height: 380px;
+    margin: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+    border: 1px solid #34405b;
+    border-radius: 15px;
+    background: #19233b;
+    overflow: hidden;
+}
+
+#photo {
+    max-width: 75%;
+    max-height: 75%;
+    object-fit: contain;
+    transform-style: preserve-3d;
+    transform: rotateX(0deg) rotateY(0deg) scale(1);
+    transition: transform 0.15s ease;
+    display: none;
+}
+
+.placeholder {
+    color: #aebbd2;
+}
+
+.controls {
+    margin-top: 25px;
+}
+
+button {
+    padding: 11px 20px;
+    margin: 6px;
+    border: none;
+    border-radius: 7px;
+    background: #2475e8;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #1357bb;
+}
+</style>
+</head>
+
+<body>
+
+<h1>MYNENI 3D VIEWER</h1>
+<p>Upload your image and explore it in 3D perspective.</p>
+
+<label class="upload" for="imageInput">
+    Select Your Image
+</label>
+
+<input type="file" id="imageInput" accept="image/*">
+
+<div class="viewer">
+    <p class="placeholder" id="placeholder">
+        Your image will appear here
+    </p>
+    <img id="photo" alt="Selected image">
+</div>
+
+<div class="controls">
+    <button onclick="rotateLeft()">Rotate Left</button>
+    <button onclick="rotateRight()">Rotate Right</button>
+    <button onclick="tiltUp()">Tilt Up</button>
+    <button onclick="tiltDown()">Tilt Down</button>
+    <button onclick="zoomIn()">Zoom In</button>
+    <button onclick="zoomOut()">Zoom Out</button>
+    <button onclick="resetView()">Reset</button>
+</div>
+
+<script>
+const input = document.getElementById("imageInput");
+const photo = document.getElementById("photo");
+const placeholder = document.getElementById("placeholder");
+
+let rotateX = 0;
+let rotateY = 0;
+let zoom = 1;
+let imageURL = null;
+
+input.addEventListener("change", function() {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (imageURL) {
+        URL.revokeObjectURL(imageURL);
+    }
+
+    imageURL = URL.createObjectURL(file);
+
+    photo.src = imageURL;
+    photo.style.display = "block";
+    placeholder.style.display = "none";
+
+    resetView();
+});
+
+function updateView() {
+    photo.style.transform =
+        `rotateX(${rotateX}deg)
+         rotateY(${rotateY}deg)
+         scale(${zoom})`;
+}
+
+function rotateLeft() {
+    rotateY -= 15;
+    updateView();
+}
+
+function rotateRight() {
+    rotateY += 15;
+    updateView();
+}
+
+function tiltUp() {
+    rotateX += 15;
+    updateView();
+}
+
+function tiltDown() {
+    rotateX -= 15;
+    updateView();
+}
+
+function zoomIn() {
+    zoom = Math.min(zoom + 0.1, 2);
+    updateView();
+}
+
+function zoomOut() {
+    zoom = Math.max(zoom - 0.1, 0.5);
+    updateView();
+}
+
+function resetView() {
+    rotateX = 0;
+    rotateY = 0;
+    zoom = 1;
+    updateView();
+}
+</script>
+
+</body>
+</html>

@@ -1,1 +1,0 @@
-# vysadevaya-namaha
